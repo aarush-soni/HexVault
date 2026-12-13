@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" data-theme="graphite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>HexVault</title>
+<meta name="description" content="Every app. Every version. One vault.">
+<meta name="theme-color" content="#0b0f14" id="metaTheme">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="splash">
+  <div class="sp-logo" id="spLogo"></div>
+  <div class="sp-name" id="spName"></div>
+  <div class="sp-tag">Every app. Every version. One vault.</div>
+  <div class="sp-bar"><i></i></div>
+</div>
+
+<div class="bg" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i></div>
+<div id="progress" class="hidden"><div class="pg-pill"><span id="pgText">Syncing…</span><i id="pgBar"></i></div></div>
+<div id="ptr" aria-hidden="true"></div>
+
+<!-- LOGIN -->
+<section id="login" class="screen hidden">
+  <div class="login-wrap">
+    <div class="login-logo" id="loginLogo"></div>
+    <h1 class="login-title">HexVault</h1>
+    <p class="lead">Every app. Every version.<br>One vault.</p>
+    <div class="feat-row">
+      <span>Private repos</span><span>Changelogs</span><span>Timeline</span><span>Stats</span><span>Works offline</span>
+    </div>
+    <div class="login-card">
+      <label for="tok">GitHub access token</label>
+      <div class="tok-field">
+        <span data-ic="github"></span>
+        <input id="tok" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ghp_… or github_pat_…">
+        <button id="tokEye" type="button" aria-label="Show token" data-ic="eye"></button>
+      </div>
+      <div id="loginErr" class="err hidden"></div>
+      <button class="btn primary big" id="btnLogin">Sign in with GitHub</button>
+      <a class="btn ghost big" id="mkTok" href="https://github.com/settings/tokens/new?scopes=repo&description=HexVault" target="_blank" rel="noopener">Create a token on GitHub</a>
+      <details class="how">
+        <summary>How do I get a token?</summary>
+        <ol>
+          <li>Tap <b>Create a token on GitHub</b> above and sign in.</li>
+          <li>The <b>repo</b> box is already ticked. That is what lets HexVault read your private repositories.</li>
+          <li>Set the expiry you like, tap <b>Generate token</b> and copy it.</li>
+          <li>Paste it here. HexVault only reads. It never writes to your repos.</li>
+        </ol>
+        <p>Prefer a fine-grained token? Give it read access to Contents and Metadata on the repos you want.</p>
+      </details>
+    </div>
+    <button class="link" id="btnDemo">Look around with demo data</button>
+    <p class="fine">Your token stays on this device and is only sent to api.github.com. No servers, no tracking.</p>
+  </div>
+</section>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="brand"><span id="brandLogo"></span><b>HexVault</b></div>
+    <div class="top-act">
+      <span id="offline" class="pill warn hidden">Offline</span>
+      <button class="icon-btn" id="btnSync" data-act="sync" aria-label="Sync now" data-ic="sync"></button>
+      <button class="avatar" id="btnAvatar" data-act="nav" data-v="settings" aria-label="Settings"><img id="avatarImg" alt=""></button>
+    </div>
+  </header>
+
+  <main>
+    <section id="v-vault" class="view active">
+      <div class="hello"><h2 id="helloT"></h2><p id="helloS"></p></div>
+      <div id="demoBanner" class="banner hidden">You are viewing demo data. <button class="link" data-act="exitDemo">Sign in</button> to see your own apps.</div>
+      <div id="spot"></div>
+      <div class="searchrow">
+        <label class="search"><span data-ic="search"></span><input id="q" type="search" placeholder="Search apps, versions, languages" autocomplete="off"></label>
+        <button class="icon-btn" data-act="layout" id="btnLayout" aria-label="Change layout"></button>
+      </div>
+      <div class="sortrow">
+        <div class="chips" id="chips"></div>
+        <select id="sort" aria-label="Sort apps">
+          <option value="updated">Recently updated</option>
+          <option value="created">Newest first</option>
+          <option value="released">Latest release</option>
+          <option value="name">Name</option>
+          <option value="stars">Stars</option>
+          <option value="downloads">Downloads</option>
+          <option value="versions">Most versions</option>
+        </select>
+      </div>
+      <div id="cards" class="cards"></div>
+    </section>
+
+    <section id="v-timeline" class="view"><h2 class="vt">Timeline</h2><p class="vs">Every release and every first commit, newest on top.</p><div id="tl"></div></section>
+    <section id="v-stats" class="view"><h2 class="vt">Stats</h2><p class="vs">Your whole catalogue at a glance.</p><div id="stats"></div></section>
+    <section id="v-settings" class="view"><h2 class="vt">Settings</h2><div id="settings"></div></section>
+  </main>
+
+  <nav class="nav" id="nav">
+    <button class="on" data-act="nav" data-v="vault"><span data-ic="vault"></span><em>Vault</em></button>
+    <button data-act="nav" data-v="timeline"><span data-ic="timeline"></span><em>Timeline</em></button>
+    <button data-act="nav" data-v="stats"><span data-ic="stats"></span><em>Stats</em></button>
+    <button data-act="nav" data-v="settings"><span data-ic="settings"></span><em>Settings</em></button>
+  </nav>
+</div>
+
+<div id="detail" class="sheet" aria-modal="true" role="dialog"></div>
+<div id="modal"></div>
+<div id="lock" class="hidden"></div>
+<div id="toasts"></div>
+<input type="file" id="importFile" accept="application/json" class="hidden">
+
+<script src="app.js"></script>
+</body>
+</html>
